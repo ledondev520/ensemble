@@ -16,7 +16,10 @@ class SlackTrigger(Trigger):
     """Custom trigger class for Slack notifications"""
 
     async def trigger(self, trigger_data):
-        self.set_state_object_class(SlackState)
+        # Keep the state object across notifications so transitions advance
+        # instead of restarting at the first state for every request.
+        if not hasattr(self, "state_object"):
+            self.set_state_object_class(SlackState)
         error, text, status_code = await self.get_payload(trigger_data)
         if error:
             return status_code, text
